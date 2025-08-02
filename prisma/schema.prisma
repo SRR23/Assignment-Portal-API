@@ -1,0 +1,53 @@
+generator client {
+    provider = "prisma-client-js"
+  }
+
+  datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+  }
+
+  model User {
+    id        Int      @id @default(autoincrement())
+    username  String   @unique
+    email     String   @unique
+    password  String
+    role      String   @default("student") // student or instructor
+    createdAt DateTime @default(now()) @map("created_at")
+    assignments Assignment[]
+    submissions Submission[]
+    refreshTokens RefreshToken[]
+  }
+
+  model Assignment {
+    id          Int      @id @default(autoincrement())
+    title       String
+    description String?
+    deadline    DateTime
+    instructorId Int
+    instructor  User     @relation(fields: [instructorId], references: [id])
+    createdAt   DateTime @default(now()) @map("created_at")
+    submissions Submission[]
+  }
+
+  model Submission {
+    id           Int      @id @default(autoincrement())
+    assignmentId Int
+    studentId    Int
+    submissionUrl String
+    note         String?
+    status       String   @default("pending") // pending, accepted, rejected
+    feedback     String?
+    submittedAt  DateTime @default(now()) @map("submitted_at")
+    assignment   Assignment @relation(fields: [assignmentId], references: [id])
+    student      User      @relation(fields: [studentId], references: [id])
+  }
+
+  model RefreshToken {
+    id        Int      @id @default(autoincrement())
+    token     String   @unique
+    userId    Int
+    user      User     @relation(fields: [userId], references: [id])
+    createdAt DateTime @default(now()) @map("created_at")
+    expiresAt DateTime
+  }
