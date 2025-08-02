@@ -37,7 +37,7 @@ const login = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const accessToken = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const accessToken = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '5m' });
     const refreshToken = await User.createRefreshToken(user.id);
     res.json({
       user: { id: user.id, username: user.username, email: user.email, role: user.role },
@@ -61,7 +61,7 @@ const refresh = async (req, res) => {
       return res.status(401).json({ error: 'Invalid or expired refresh token' });
     }
     const decoded = jwt.verify(refreshToken, process.env.JWT_SECRET);
-    const accessToken = jwt.sign({ id: decoded.userId, role: storedToken.user.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const accessToken = jwt.sign({ id: decoded.userId, role: storedToken.user.role }, process.env.JWT_SECRET, { expiresIn: '5m' });
     res.json({ accessToken: accessToken });
   } catch (error) {
     console.error(error);
